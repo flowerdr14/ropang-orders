@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ropang 주문 페이지 (데모)</title>
+  <style>
+    /* 전체 스타일 - 이미지 기반 레이아웃을 흉내냄 */
+    :root{
+      --brown:#8b4b2b;
+      --orange:#ff6b4a;
+      --yellow:#ffb400;
+      --green:#7bd141;
+      --blue:#2fc0e6;
+      --bg:#ffffff;
+      --accent:#f7a21b;
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif;
+    }
+    body{margin:0;background:var(--bg);}
+    .container{max-width:1200px;margin:20px auto;position:relative;padding:30px 40px;} 
+
+    /* 헤더 로고 */
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .badge{width:84px;height:84px;background:radial-gradient(circle at 30% 30%, #ff6b4a, #c33);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .logo h1{font-size:48px;margin:0;color:var(--orange)}
+
+    /* 우측 주문내역 버튼 (상단) */
+    .top-order-btn{position:absolute;right:40px;top:30px;background:linear-gradient(#ff9b24,#ff6b24);padding:12px 20px;border-radius:8px;box-shadow:0 3px 0 #c96;border:6px solid #fff;cursor:pointer;font-weight:700;color:#fff}
+
+    /* 폼 레이아웃 */
+    .form{margin-top:30px}
+    .row{display:flex;align-items:center;margin:18px 0}
+    .label{width:200px;font-size:28px;color:var(--brown);font-weight:800}
+    .input{flex:1}
+    input[type=text], input[type=number]{width:80%;padding:12px 14px;border:3px solid #000;border-radius:2px;font-size:18px}
+
+    /* 커스텀 셀렉트 */
+    .custom-select{position:relative;width:80%}
+    .select-display{padding:12px;border:3px solid #000;cursor:pointer;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+    .select-arrow{font-size:26px;margin-left:8px}
+    .options{position:absolute;left:0;right:0;top:calc(100% + 6px);border:3px solid #000;background:#fff;z-index:10;display:none;padding:14px}
+    .option{padding:10px 6px;font-size:20px;font-weight:800}
+    .option.orange{color:#ff6b4a}
+    .option.yellow{color:#ffb400}
+    .option.green{color:#7bd141}
+
+    /* 주문하기 버튼 (하단 좌측) */
+    .order-btn{display:inline-block;margin-top:30px;background:#39c3db;padding:16px 40px;color:#fff;border-radius:6px;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,0.15)}
+
+    /* 주문내역 영역 (표) */
+    .history{margin-top:40px}
+    table{border-collapse:collapse;width:100%;max-width:980px}
+    th,td{padding:12px 10px;text-align:center}
+    thead th{background:#333;color:#fff;font-size:18px}
+    tbody td{background:transparent}
+    tbody tr td:nth-child(1){background:var(--brown);color:#fff;font-weight:700;width:60px}
+    tbody tr td:nth-child(2){background:var(--orange);color:#fff}
+    tbody tr td:nth-child(3){background:var(--yellow);color:#fff}
+    tbody tr td:nth-child(4){background:var(--green);color:#fff}
+    tbody tr td:nth-child(5){background:var(--blue);color:#fff}
+
+    /* 작은 주문내역 버튼 (하단 우측) */
+    .bottom-order-history{position:fixed;right:30px;bottom:30px;background:#31b9df;padding:12px 22px;border-radius:6px;color:#fff;font-weight:800;cursor:pointer}
+
+    /* 반응형 */
+    @media(max-width:820px){
+      .label{width:140px;font-size:20px}
+      .logo h1{font-size:36px}
+      .input input{width:100%}
+      .select-display, input[type=text]{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <div class="badge">ropang</div>
+      <h1>ropang</h1>
+    </div>
+
+    <div class="top-order-btn" id="topHistoryBtn">주문내역</div>
+
+    <div class="form" id="orderForm">
+      <div class="row">
+        <div class="label">성명:</div>
+        <div class="input"><input id="nameInput" type="text" placeholder="성명을 입력하세요."></div>
+      </div>
+
+      <div class="row">
+        <div class="label">주소:</div>
+        <div class="input"><input id="addrInput" type="text" placeholder="물품을 수령하실 주소를 입력하세요."></div>
+      </div>
+
+      <div class="row">
+        <div class="label">상품 (선택 필요):</div>
+        <div class="input">
+          <div class="custom-select" id="customSelect">
+            <div class="select-display" id="selectDisplay">선택하세요 <span class="select-arrow">▾</span></div>
+            <div class="options" id="optionsBox">
+              <div class="option orange" data-value="초콜릿맛 도넛 (로팡프레시) - 2\ - 로팡수제제작">초콜릿맛 도넛 (로팡프레시)</div>
+              <div class="option yellow" data-value="모토바이클(중고) (F1배송) - 75\ - 딜러쉽">모토바이클(중고) (F배송)</div>
+              <div class="option green" data-value="바이시클 (F1배송) - 300\ - 딜러쉽">바이시클 (F배송)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">수량:</div>
+        <div class="input"><input id="qtyInput" type="number" min="1" placeholder="수량을 입력하세요."></div>
+      </div>
+
+      <div>
+        <button class="order-btn" id="orderBtn">주문하기</button>
+      </div>
+    </div>
+
+    <!-- 주문내역 테이블 -->
+    <div class="history" id="historySection" style="display:none">
+      <h2 style="text-align:center;background:linear-gradient(#ffb74d,#ff8a50);display:inline-block;padding:8px 18px;border-radius:8px;color:#fff">주문내역</h2>
+      <table id="orderTable" style="margin-top:18px">
+        <thead>
+          <tr>
+            <th>순서</th>
+            <th>상품명</th>
+            <th>수량</th>
+            <th>주문일</th>
+            <th>결제여부</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- 주문 행이 여기에 추가됩니다. -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bottom-order-history" id="bottomHistoryBtn">주문내역</div>
+
+  </div>
+
+  <script>
+    // DOM 참조
+    const selectDisplay = document.getElementById('selectDisplay');
+    const optionsBox = document.getElementById('optionsBox');
+    const customSelect = document.getElementById('customSelect');
+    const orderBtn = document.getElementById('orderBtn');
+    const nameInput = document.getElementById('nameInput');
+    const addrInput = document.getElementById('addrInput');
+    const qtyInput = document.getElementById('qtyInput');
+    const orderTableBody = document.querySelector('#orderTable tbody');
+    const historySection = document.getElementById('historySection');
+    const topHistoryBtn = document.getElementById('topHistoryBtn');
+    const bottomHistoryBtn = document.getElementById('bottomHistoryBtn');
+
+    let selectedProduct = null;
+    let orders = []; // 주문 내역 배열
+
+    // 셀렉트 열기/닫기
+    selectDisplay.addEventListener('click', ()=>{
+      optionsBox.style.display = optionsBox.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // 옵션 선택
+    optionsBox.querySelectorAll('.option').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        selectedProduct = opt.getAttribute('data-value');
+        selectDisplay.innerHTML = selectedProduct + ' <span class="select-arrow">▾</span>';
+        optionsBox.style.display = 'none';
+      });
+    });
+
+    // 창 외 클릭 시 옵션 닫기
+    document.addEventListener('click',(e)=>{
+      if(!customSelect.contains(e.target)) optionsBox.style.display = 'none';
+    });
+
+    // 주문하기 동작
+    orderBtn.addEventListener('click', ()=>{
+      const name = nameInput.value.trim();
+      const addr = addrInput.value.trim();
+      const qty = qtyInput.value;
+
+      // 유효성 검사
+      if(!name){alert('성명을 입력하세요.');return}
+      if(!addr){alert('주소를 입력하세요.');return}
+      if(!selectedProduct){alert('상품을 선택하세요.');return}
+      if(!qty || qty<=0){alert('수량을 1 이상 입력하세요.');return}
+
+      // 주문 객체 생성
+      const order = {
+        product: selectedProduct,
+        qty: Number(qty),
+        date: new Date().toISOString().slice(0,10), // YYYY-MM-DD
+        paid: 'O'
+      };
+
+      orders.push(order);
+      renderOrders();
+
+      // 입력 초기화 (선택만 초기화하여 다음 주문 가능)
+      nameInput.value = '';
+      addrInput.value = '';
+      qtyInput.value = '';
+      selectedProduct = null;
+      selectDisplay.innerHTML = '선택하세요 <span class="select-arrow">▾</span>';
+
+      // 주문내역으로 포커스 이동
+      showHistory();
+    });
+
+    // 주문 목록 렌더링
+    function renderOrders(){
+      orderTableBody.innerHTML = '';
+      orders.forEach((o, idx)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td style="text-align:left;padding-left:8px">${o.product}</td>
+          <td>${o.qty}</td>
+          <td>${o.date}</td>
+          <td>${o.paid}</td>
+        `;
+        orderTableBody.appendChild(tr);
+      });
+    }
+
+    // 주문내역 보기/숨기기
+    function showHistory(){
+      historySection.style.display = 'block';
+      window.scrollTo({top: historySection.offsetTop-20, behavior:'smooth'});
+    }
+
+    function toggleHistory(){
+      if(historySection.style.display === 'none' || historySection.style.display === ''){
+        historySection.style.display = 'block';
+        if(orders.length===0) orderTableBody.innerHTML = '<tr><td colspan="5">주문내역이 없습니다.</td></tr>';
+      } else {
+        historySection.style.display = 'none';
+      }
+    }
+
+    topHistoryBtn.addEventListener('click', ()=>{toggleHistory();});
+    bottomHistoryBtn.addEventListener('click', ()=>{toggleHistory();});
+
+    // 초기 안내 행 추가
+    orderTableBody.innerHTML = '<tr><td colspan="5">주문내역이 없습니다.</td></tr>';
+  </script>
+</body>
+</html>

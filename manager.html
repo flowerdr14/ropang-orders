@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Ropang 매니저 페이지</title>
+<script src="script.js"></script>
+<style>
+body { font-family: 'Arial Rounded MT Bold'; margin: 40px; background: #fff; }
+h1 { font-size: 40px; color: #a200ff; }
+table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+th { background: #333; color: white; }
+tr:nth-child(even) { background: #f6f6f6; }
+</style>
+</head>
+<body>
+  <h1>📋 Ropang Manager Page</h1>
+  <table id="orderTable">
+    <thead>
+      <tr>
+        <th>순서</th>
+        <th>이름</th>
+        <th>주소</th>
+        <th>상품명</th>
+        <th>수량</th>
+        <th>주문일</th>
+        <th>결제여부</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+loadOrders((orders) => {
+  const tbody = document.querySelector("#orderTable tbody");
+  tbody.innerHTML = "";
+  orders.forEach((o, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${o.name}</td>
+      <td>${o.address}</td>
+      <td>${o.product}</td>
+      <td>${o.quantity}</td>
+      <td>${o.date}</td>
+      <td>${o.paid}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+});
+</script>
+</body>
+</html>
